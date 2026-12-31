@@ -1,0 +1,20 @@
+# VM images and disks
+*.iso
+*.ova
+*.vdi
+*.vmdk
+*.vhd
+*.vhdx
+
+# Secrets and local credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+credentials.env
+.ssh/
+
+# Common local noise
+.DS_Store
+Thumbs.db
