@@ -7,10 +7,10 @@ A small, isolated security operations center (SOC) lab built with VirtualBox, Wa
 | System | Role | Current setup |
 |---|---|---|
 | Wazuh 5.0.0 OVA | Monitoring server and dashboard | VirtualBox VM; 4 vCPUs, 8 GB RAM, 50 GB virtual disk |
-| Kali Linux | Controlled test source | Existing VirtualBox VM; not yet connected to the lab network |
-| Ubuntu Server 24.04.5 LTS | Monitored target | VirtualBox VM; 1 vCPU, 2 GB RAM, 20 GB virtual disk; OpenSSH server installed |
+| Kali Linux | Controlled test source | Existing VirtualBox VM; host-only networking is being configured |
+| Ubuntu Server 24.04.5 LTS | Monitored target | VirtualBox VM; 1 vCPU, 2 GB RAM, 20 GB virtual disk; OpenSSH server installed; host-only adapter added |
 
-The Wazuh dashboard is accessed from the host at `https://127.0.0.1:8443` using a VirtualBox NAT port-forward bound to the host's loopback address. The VMs are not yet joined to a shared private lab network.
+The Wazuh dashboard is accessed from the host at `https://127.0.0.1:8443` using a VirtualBox NAT port-forward bound to the host's loopback address. A VirtualBox host-only network is being set up for private communication between the host and lab VMs. This is a local virtual network, not a VPN. The existing host-only adapter uses `192.168.56.1/24` with DHCP enabled. Keep the VMs' NAT adapters for internet access and use host-only adapters for lab communication.
 
 ## Progress
 
@@ -21,12 +21,15 @@ The Wazuh dashboard is accessed from the host at `https://127.0.0.1:8443` using 
 - Changed Wazuh's network adapter to NAT and configured a loopback-only dashboard port-forward on `127.0.0.1:8443`.
 - Set the Wazuh VM graphics controller to VMSVGA and enabled its UTC hardware clock.
 - Started Wazuh, changed the default `wazuh-user` password, and signed in to the dashboard.
+- Confirmed the VirtualBox host-only adapter exists with IPv4 prefix `192.168.56.1/24` and DHCP enabled.
+- Added a host-only network adapter to the Ubuntu target and selected the same VirtualBox host-only adapter for the Wazuh VM. Their existing NAT adapters are retained.
 - Created an Ubuntu Server 24.04.5 LTS VM with a 1 vCPU, 2 GB RAM, and 20 GB virtual disk.
 - Installed Ubuntu Server and OpenSSH on the Ubuntu target VM.
 
 ### Not done yet
 
-- Create a shared private VirtualBox network for the lab VMs.
+- Confirm Kali's host-only adapter configuration and check that all three VMs can communicate on the host-only network.
+- Record the VMs' host-only IP addresses and confirm Wazuh agent connectivity.
 - Install and enroll the Wazuh agent on Ubuntu.
 - Connect Kali as a controlled test source.
 - Generate safe, authorized test activity and investigate the resulting events in Wazuh.
@@ -38,7 +41,7 @@ The dashboard initially showed one active agent. That is the agent built into th
 
 ## Planned workflow
 
-1. Connect the VMs through a private lab network.
+1. Finish and verify host-only networking between the VMs.
 2. Enroll the Ubuntu target with Wazuh.
 3. Generate ordinary, controlled test events from Kali against the Ubuntu VM.
 4. Review the events in Wazuh and write a short investigation note: what happened, what evidence appeared, and what a defender would check next.
